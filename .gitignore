@@ -1,0 +1,6 @@
+gmail_pass
+*.sqlite
+*.sqlite-shm
+*.sqlite-wal
+*.log
+.env

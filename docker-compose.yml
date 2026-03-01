@@ -1,0 +1,26 @@
+# n8n setup with SQLite — standard for all chatbot clients
+# Timezone: update TZ if client is not in South Africa
+
+version: '3.8'
+
+volumes:
+  n8n_data:
+
+services:
+  n8n:
+    image: docker.n8n.io/n8nio/n8n
+    container_name: n8n
+    restart: unless-stopped
+    ports:
+      - "5678:5678"
+    environment:
+      - TZ=Africa/Johannesburg
+      - GENERIC_TIMEZONE=Africa/Johannesburg
+      - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=true
+      - N8N_HOST=0.0.0.0
+      - N8N_PORT=5678
+      - N8N_PROTOCOL=http
+      # Allow cookies over HTTP (use HTTPS in production instead)
+      - N8N_SECURE_COOKIE=false
+    volumes:
+      - n8n_data:/home/node/.n8n

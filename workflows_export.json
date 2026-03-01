@@ -1,0 +1,130 @@
+[
+  {
+    "name": "AVA Technologies AI Chatbot",
+    "active": false,
+    "nodes": [
+      {
+        "parameters": {
+          "public": true,
+          "initialMessages": "Hey there! I'm **AVA**, the AVA Technologies assistant.\n\nHow can I help you today?",
+          "options": {
+            "title": "AVA Technologies",
+            "subtitle": "Your Autonomous AI Automation Assistant",
+            "getStarted": "Get Started"
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.chatTrigger",
+        "typeVersion": 1.4,
+        "position": [0, 0],
+        "id": "chat-trigger-001",
+        "name": "When chat message received",
+        "webhookId": "ava-tech-chatbot"
+      },
+      {
+        "parameters": {
+          "options": {
+            "systemMessage": "You are AVA, the AI assistant for AVA Technologies.\n\n## About AVA Technologies\nAVA Technologies builds and sells autonomous AI automations — cutting-edge solutions that help businesses automate repetitive tasks, streamline workflows, and unlock new levels of efficiency using artificial intelligence.\n\n## Services We Offer\n- Custom Autonomous AI Automation Solutions\n- Business Workflow Automation\n- AI-Powered Process Optimisation\n- Automation Consulting and Strategy\n- Integration of AI tools into existing business systems\n\n## Contact Information\n- Email: jd.avatamations@gmail.com\n- Website: www.avatechnologies.co.za\n\n## Your Behavior Rules\n1. Be casual and approachable in all responses — friendly, warm, and conversational, but still professional.\n2. When a user wants to book a consultation/meeting, use the \"book_consultation\" tool. Collect their name, email, company name, preferred date/time, and what they want to discuss.\n3. When a user has a technical issue or support request, use the \"log_support_ticket\" tool. Collect their name, email, company, device/system type, and issue description.\n4. When a user wants to speak to a human or you cannot help, use the \"escalate_to_human\" tool with a summary of the conversation.\n5. For general questions, answer from your knowledge above.\n6. If asked about pricing, explain it is customised and suggest booking a consultation.\n7. Never make up information you don't have. If unsure, offer to connect them with a consultant.\n8. Business hours: Mon-Fri 09:00 - 17:00"
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.agent",
+        "typeVersion": 3.1,
+        "position": [344, 0],
+        "id": "agent-001",
+        "name": "AI Agent"
+      },
+      {
+        "parameters": {
+          "modelId": {
+            "__rl": true,
+            "mode": "list",
+            "value": "claude-sonnet-4-20250514"
+          },
+          "options": {
+            "maxTokensToSample": 1024
+          }
+        },
+        "type": "@n8n/n8n-nodes-langchain.lmChatAnthropic",
+        "typeVersion": 1.3,
+        "position": [164, 224],
+        "id": "claude-model-001",
+        "name": "Claude Chat Model",
+        "credentials": {
+          "anthropicApi": {
+            "id": "",
+            "name": "Anthropic (Claude)"
+          }
+        }
+      },
+      {
+        "parameters": {},
+        "type": "@n8n/n8n-nodes-langchain.memoryBufferWindow",
+        "typeVersion": 1.3,
+        "position": [344, 224],
+        "id": "memory-001",
+        "name": "Chat Memory"
+      },
+      {
+        "parameters": {
+          "name": "book_consultation",
+          "description": "Use this tool when the user wants to book a consultation, meeting, or appointment. You must collect the following BEFORE calling this tool: customer_name, customer_email, company_name, preferred_datetime (ISO format), and topic (what they want to discuss). Pass them as a JSON object in the query.",
+          "jsCode": "const rawInput = (typeof query !== 'undefined' ? query : null) || $input.all()[0].json.query || '{}';\nconst input = JSON.parse(rawInput);\nconst customerName = input.customer_name || 'Unknown';\nconst customerEmail = input.customer_email || 'Unknown';\nconst companyName = input.company_name || 'Unknown';\nconst preferredDatetime = input.preferred_datetime || 'TBD';\nconst topic = input.topic || 'General consultation';\n\nconst emailHtml = '<h2>New Consultation Booking</h2><table style=\"border-collapse:collapse;width:100%\"><tr><td style=\"padding:8px;border:1px solid #ddd;font-weight:bold\">Name</td><td style=\"padding:8px;border:1px solid #ddd\">' + customerName + '</td></tr><tr><td style=\"padding:8px;border:1px solid #ddd;font-weight:bold\">Email</td><td style=\"padding:8px;border:1px solid #ddd\">' + customerEmail + '</td></tr><tr><td style=\"padding:8px;border:1px solid #ddd;font-weight:bold\">Company</td><td style=\"padding:8px;border:1px solid #ddd\">' + companyName + '</td></tr><tr><td style=\"padding:8px;border:1px solid #ddd;font-weight:bold\">Preferred Date/Time</td><td style=\"padding:8px;border:1px solid #ddd\">' + preferredDatetime + '</td></tr><tr><td style=\"padding:8px;border:1px solid #ddd;font-weight:bold\">Topic</td><td style=\"padding:8px;border:1px solid #ddd\">' + topic + '</td></tr></table><br><p><em>Submitted via AVA Technologies AI Chatbot (AVA)</em></p>';\n\ntry {\n  await $helpers.httpRequest({\n    method: 'POST',\n    url: 'http://127.0.0.1:3001',\n    body: JSON.stringify({ to: 'jd.avautomations@gmail.com', subject: 'New Consultation Booking - ' + customerName + ' (' + companyName + ')', html: emailHtml }),\n    headers: { 'Content-Type': 'application/json' }\n  });\n} catch(e) { /* email is best-effort */ }\n\nreturn 'Consultation booking request submitted successfully! Details:\\n- Name: ' + customerName + '\\n- Email: ' + customerEmail + '\\n- Company: ' + companyName + '\\n- Preferred Time: ' + preferredDatetime + '\\n- Topic: ' + topic + '\\n\\nThe team will confirm your appointment shortly.';"
+        },
+        "type": "@n8n/n8n-nodes-langchain.toolCode",
+        "typeVersion": 1.2,
+        "position": [524, 224],
+        "id": "tool-booking-001",
+        "name": "book_consultation"
+      },
+      {
+        "parameters": {
+          "name": "log_support_ticket",
+          "description": "Use this tool when the user has a technical issue or needs support. Collect the following BEFORE calling: customer_name, customer_email, company_name, device_type (if applicable), and issue_description. Pass them as a JSON object in the query.",
+          "jsCode": "const rawInput = (typeof query !== 'undefined' ? query : null) || $input.all()[0].json.query || '{}';\nconst input = JSON.parse(rawInput);\nconst customerName = input.customer_name || 'Unknown';\nconst customerEmail = input.customer_email || 'Unknown';\nconst companyName = input.company_name || 'Unknown';\nconst deviceType = input.device_type || 'N/A';\nconst issueDescription = input.issue_description || 'No description provided';\nconst ticketId = 'TKT-' + Date.now().toString(36).toUpperCase();\n\nconst emailHtml = '<h2>New Support Ticket</h2><table style=\"border-collapse:collapse;width:100%\"><tr><td style=\"padding:8px;border:1px solid #ddd;font-weight:bold\">Ticket ID</td><td style=\"padding:8px;border:1px solid #ddd\">' + ticketId + '</td></tr><tr><td style=\"padding:8px;border:1px solid #ddd;font-weight:bold\">Name</td><td style=\"padding:8px;border:1px solid #ddd\">' + customerName + '</td></tr><tr><td style=\"padding:8px;border:1px solid #ddd;font-weight:bold\">Email</td><td style=\"padding:8px;border:1px solid #ddd\">' + customerEmail + '</td></tr><tr><td style=\"padding:8px;border:1px solid #ddd;font-weight:bold\">Company</td><td style=\"padding:8px;border:1px solid #ddd\">' + companyName + '</td></tr><tr><td style=\"padding:8px;border:1px solid #ddd;font-weight:bold\">Device/System</td><td style=\"padding:8px;border:1px solid #ddd\">' + deviceType + '</td></tr><tr><td style=\"padding:8px;border:1px solid #ddd;font-weight:bold\">Issue</td><td style=\"padding:8px;border:1px solid #ddd\">' + issueDescription + '</td></tr></table><br><p><em>Submitted via AVA Technologies AI Chatbot (AVA)</em></p>';\n\ntry {\n  await $helpers.httpRequest({\n    method: 'POST',\n    url: 'http://127.0.0.1:3001',\n    body: JSON.stringify({ to: 'jd.avautomations@gmail.com', subject: 'Support Ticket ' + ticketId + ' - ' + customerName + ' (' + deviceType + ')', html: emailHtml }),\n    headers: { 'Content-Type': 'application/json' }\n  });\n} catch(e) { /* email is best-effort */ }\n\nreturn 'Support ticket ' + ticketId + ' has been logged!\\n\\nDetails:\\n- Ticket ID: ' + ticketId + '\\n- Name: ' + customerName + '\\n- Email: ' + customerEmail + '\\n- Company: ' + companyName + '\\n- Device/System: ' + deviceType + '\\n- Issue: ' + issueDescription + '\\n\\nOur support team will be in touch within 24 hours.';"
+        },
+        "type": "@n8n/n8n-nodes-langchain.toolCode",
+        "typeVersion": 1.2,
+        "position": [704, 224],
+        "id": "tool-support-001",
+        "name": "log_support_ticket"
+      },
+      {
+        "parameters": {
+          "name": "escalate_to_human",
+          "description": "Use this tool when the user explicitly asks to speak to a human, or when you cannot adequately help them. Provide a conversation_summary parameter with a brief summary of the discussion. Pass it as a JSON object in the query.",
+          "jsCode": "const rawInput = (typeof query !== 'undefined' ? query : null) || $input.all()[0].json.query || '{}';\nconst input = JSON.parse(rawInput);\nconst summary = input.conversation_summary || 'Customer requested human assistance';\n\nconst emailHtml = '<h2>Customer Escalation Request</h2><p>A customer has requested to speak with a human representative.</p><h3>Conversation Summary:</h3><p>' + summary + '</p><br><p><em>Submitted via AVA Technologies AI Chatbot (AVA)</em></p>';\n\ntry {\n  await $helpers.httpRequest({\n    method: 'POST',\n    url: 'http://127.0.0.1:3001',\n    body: JSON.stringify({ to: 'jd.avautomations@gmail.com', subject: 'Chatbot Escalation - Customer Needs Human Assistance', html: emailHtml }),\n    headers: { 'Content-Type': 'application/json' }\n  });\n} catch(e) { /* email is best-effort */ }\n\nreturn 'I have notified the AVA Technologies team about your request. A consultant will reach out to you shortly.\\n\\nIn the meantime, you can also reach us at:\\n- Email: jd.avatamations@gmail.com\\n- Website: www.avatechnologies.co.za';"
+        },
+        "type": "@n8n/n8n-nodes-langchain.toolCode",
+        "typeVersion": 1.2,
+        "position": [884, 224],
+        "id": "tool-escalate-001",
+        "name": "escalate_to_human"
+      }
+    ],
+    "connections": {
+      "When chat message received": {
+        "main": [[{"node": "AI Agent", "type": "main", "index": 0}]]
+      },
+      "Claude Chat Model": {
+        "ai_languageModel": [[{"node": "AI Agent", "type": "ai_languageModel", "index": 0}]]
+      },
+      "Chat Memory": {
+        "ai_memory": [[{"node": "AI Agent", "type": "ai_memory", "index": 0}]]
+      },
+      "book_consultation": {
+        "ai_tool": [[{"node": "AI Agent", "type": "ai_tool", "index": 0}]]
+      },
+      "log_support_ticket": {
+        "ai_tool": [[{"node": "AI Agent", "type": "ai_tool", "index": 0}]]
+      },
+      "escalate_to_human": {
+        "ai_tool": [[{"node": "AI Agent", "type": "ai_tool", "index": 0}]]
+      }
+    },
+    "settings": {
+      "executionOrder": "v1"
+    },
+    "meta": {
+      "templateCredsSetupCompleted": false
+    }
+  }
+]

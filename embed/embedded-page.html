@@ -1,0 +1,131 @@
+<!--
+  FULL-PAGE CHAT EMBED — AVA Technologies
+  =========================================
+  Use this for a dedicated /chat page on the client's website.
+  e.g., www.avatechnologies.co.za/chat
+
+  Option 1: Copy the <iframe> snippet below into an existing page on the client's website.
+  Option 2: Use this entire HTML file as a standalone page (upload to the web server).
+
+  HTTPS NOTE: VPS must use HTTPS if the client website uses HTTPS. See EMBED_GUIDE.md.
+-->
+
+<!-- IFRAME SNIPPET — copy this into any page ================================== -->
+<!--
+<iframe
+  src="https://chat.avatechnologies.co.za/webhook/ava-tech-chatbot/chat"
+  width="100%"
+  height="700px"
+  style="border: none; border-radius: 12px; box-shadow: 0 4px 24px rgba(0,0,0,0.12);"
+  title="AVA Technologies Chat"
+  allow="microphone">
+</iframe>
+-->
+<!-- END IFRAME SNIPPET ======================================================== -->
+
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Chat with AVA — AVA Technologies</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+      background: #f0f2f5;
+      min-height: 100vh;
+      display: flex;
+      flex-direction: column;
+    }
+
+    header {
+      background: #2563eb;
+      color: white;
+      padding: 16px 24px;
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+    }
+
+    header h1 {
+      font-size: 1.2rem;
+      font-weight: 600;
+    }
+
+    header p {
+      font-size: 0.85rem;
+      opacity: 0.85;
+    }
+
+    .avatar {
+      width: 42px;
+      height: 42px;
+      border-radius: 50%;
+      background: rgba(255,255,255,0.25);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.4rem;
+      flex-shrink: 0;
+    }
+
+    main {
+      flex: 1;
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+    }
+
+    .chat-wrapper {
+      width: 100%;
+      max-width: 800px;
+    }
+
+    iframe {
+      width: 100%;
+      height: calc(100vh - 140px);
+      min-height: 500px;
+      border: none;
+      border-radius: 12px;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.1);
+      background: white;
+    }
+
+    footer {
+      text-align: center;
+      padding: 12px;
+      font-size: 0.75rem;
+      color: #999;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="avatar">🤖</div>
+    <div>
+      <h1>AVA</h1>
+      <p>AVA Technologies AI Assistant</p>
+    </div>
+  </header>
+
+  <main>
+    <div class="chat-wrapper">
+      <iframe
+        src="https://chat.avatechnologies.co.za/webhook/ava-tech-chatbot/chat"
+        title="AVA Technologies Chat"
+        allow="microphone">
+      </iframe>
+    </div>
+  </main>
+
+  <footer>
+    Powered by AVA Technologies AI
+  </footer>
+
+</body>
+</html>
